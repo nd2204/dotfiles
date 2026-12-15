@@ -73,4 +73,17 @@ in
     ++ lib.optionals isLinux [
       # Gói chỉ dùng trên Linux đặt ở đây.
     ];
+
+  # ------------------------------------------------------------ Cấu hình app
+  # Các file dưới đây được link từ /nix/store nên chỉ đọc: sửa ở đây rồi switch
+  # (`glow config` sẽ không lưu được).
+
+  xdg.configFile."glow/glow.yml".source = (pkgs.formats.yaml { }).generate "glow.yml" {
+    style = "auto"; # tên style hoặc đường dẫn tới file JSON
+    mouse = false; # hỗ trợ chuột (chỉ trong TUI)
+    pager = false; # hiển thị markdown qua pager
+    width = 100; # ngắt dòng ở độ rộng này
+    all = false; # hiện cả file ẩn và file bị ignore
+    loadRemoteImages = false; # không tải ảnh qua http(s), tránh lộ IP
+  };
 }
