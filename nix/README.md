@@ -1,6 +1,6 @@
 # nix/: cài đặt công cụ bằng Nix
 
-Thư mục này mô tả **công cụ, cấu hình zsh và cài đặt hệ thống** của máy. Các dotfiles khác (nvim, ghostty, tmux, ...) vẫn do `stow` quản lý như trước.
+Thư mục này mô tả **công cụ, dotfiles và cài đặt hệ thống** của máy. Không còn dùng GNU stow. Riêng `~/.config/nvim` là một repo git riêng ([nd2204/nvim-conf](https://github.com/nd2204/nvim-conf)), không nằm trong Nix.
 
 ```
 nix/
@@ -9,7 +9,12 @@ nix/
 ├── darwin/configuration.nix  # chỉ macOS: system.defaults, Touch ID cho sudo, Homebrew (cask, tap)
 ├── home/common.nix           # dùng chung Mac + Linux: các công cụ dòng lệnh
 ├── home/zsh.nix              # zsh: plugin, history, alias, PATH, fzf/zoxide/eza
-└── home/zsh/                 # prompt.zsh, functions.zsh: nạp nguyên văn vào .zshrc
+├── home/zsh/                 # prompt.zsh, functions.zsh: nạp nguyên văn vào .zshrc
+├── home/tmux.nix             # tmux: option cơ bản + plugin từ nixpkgs
+├── home/tmux/tmux.conf       # phần còn lại của tmux.conf (phím tắt, theme)
+├── home/ghostty.nix          # cấu hình Ghostty (app cài qua cask)
+├── home/ghostty/shaders/     # shader để thử, link vào ~/.config/ghostty/shaders
+└── home/programs.nix         # bash, bat, btop, lazygit, glow
 ```
 
 ## zsh
@@ -21,6 +26,22 @@ Home Manager sinh ra `~/.zshenv` và `~/.config/zsh/{.zshenv,.zprofile,.zshrc}`;
 - Node do **fnm** quản lý (thay cho nvm): `fnm install 26`, `fnm default 26`. Khi `cd` vào thư mục có `.nvmrc`/`.node-version`, fnm tự đổi phiên bản. Gói npm cài toàn cục (`npm i -g`) gắn với từng phiên bản node.
 - Trên macOS, PATH theo thứ tự: các thư mục trong `home.sessionPath`, Nix, Homebrew, hệ thống, Xcode. Homebrew và Xcode được đặt ở `environment.systemPath` trong `darwin/configuration.nix`.
 - Đo thời gian khởi động: `for i in {1..10}; do /usr/bin/time zsh -i -c exit; done`. Muốn xem chỗ nào chậm thì đặt `programs.zsh.zprof.enable = true`.
+
+## Dotfiles khác
+
+Mọi file cấu hình dưới đây là symlink vào `/nix/store`, nên **chỉ đọc**: sửa file `.nix` tương ứng rồi `switch`. Thay đổi làm bên trong app (menu cài đặt của btop, `glow config`, ...) sẽ không được lưu.
+
+| App | File được sinh ra | Sửa ở |
+|---|---|---|
+| tmux | `~/.config/tmux/tmux.conf` | `home/tmux.nix`, `home/tmux/tmux.conf` |
+| Ghostty | `~/.config/ghostty/config` | `home/ghostty.nix` |
+| bash | `~/.bashrc`, `~/.bash_profile`, `~/.profile` | `home/programs.nix` |
+| bat, btop, lazygit, glow | `~/.config/<app>/...` | `home/programs.nix` |
+| JankyBorders (viền cửa sổ) | launchd agent `org.nixos.jankyborders` | `services.jankyborders` trong `darwin/configuration.nix` |
+
+- Mỗi app chỉ ghi những thiết lập **khác mặc định**. Xem đủ các khoá có thể đặt: `btop --default-config`, `lazygit --config`, `ghostty +show-config --default --docs`.
+- Plugin tmux lấy từ `pkgs.tmuxPlugins` và được nạp ở cuối file, sau theme, vì `tmux-continuum` cần chèn hook tự lưu vào `status-right`. Không dùng TPM nữa; dữ liệu của resurrect nằm ở `~/.local/share/tmux/resurrect`.
+- Config cho Windows (GlazeWM, Alacritty) nằm ở `../windows/`, là file thường để chép tay; Nix không quản lý.
 
 | Cấu hình | Dùng cho | Lệnh áp dụng |
 |---|---|---|
@@ -53,7 +74,7 @@ Home Manager sinh ra `~/.zshenv` và `~/.config/zsh/{.zshenv,.zprofile,.zshrc}`;
    ```bash
    sudo mv /etc/pam.d/sudo_local /etc/pam.d/sudo_local.before-nix-darwin
    ```
-6. `stow` các dotfiles như trước, ví dụ `cd ~/dotfiles && stow -vt ~ tmux`. Package `zsh` giờ chỉ còn `.bashrc`; zsh do Home Manager tạo ở bước 4. Sau đó cài node: `fnm install 26 && fnm default 26`.
+6. Clone cấu hình nvim: `git clone https://github.com/nd2204/nvim-conf ~/.config/nvim`. Cài node: `fnm install 26 && fnm default 26`. Các dotfiles khác đã được tạo ở bước 4.
 
 Những thứ Nix **không** mang sang máy mới: SSH/GPG key, token và secrets, dữ liệu app, quyền bảo mật (Full Disk Access, Accessibility...), đăng nhập iCloud và App Store.
 
@@ -110,5 +131,4 @@ Nix-darwin sẽ từ chối activation nếu phát hiện Determinate Nix. Trong
 ## Bước tiếp theo (tuỳ chọn)
 
 - **Cho Home Manager quản lý git config** qua `programs.git.settings` (thay `~/.gitconfig`). Repo này public trên GitHub, nên nếu đưa email vào `home/common.nix` thì email sẽ nằm công khai trong repo.
-- **Chuyển `sketchybar`, `borders`, `skhd` sang Nix** bằng `services.sketchybar`, `services.jankyborders`, `services.skhd` của nix-darwin, rồi gỡ khỏi Homebrew.
 - **Secrets:** dùng sops-nix hoặc agenix. Chìa khoá giải mã vẫn phải tự mang sang máy mới.

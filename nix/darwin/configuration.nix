@@ -67,6 +67,16 @@
     HOMEBREW_REPOSITORY = "/opt/homebrew";
   };
 
+  # ------------------------------------------------------------------ Dịch vụ
+  # Viền cho cửa sổ đang focus (JankyBorders), chạy bằng launchd agent của user.
+  services.jankyborders = {
+    enable = true;
+    style = "round";
+    width = 5.0;
+    active_color = "0xffb8bb26";
+    inactive_color = "0x00000000";
+  };
+
   # ------------------------------------------------------------------ Homebrew
   # Module này KHÔNG tự cài Homebrew: trên máy mới phải cài Homebrew trước.
   # Phiên bản cài qua Homebrew không bị flake.lock ghim.
@@ -81,19 +91,13 @@
 
     taps = [
       "apple/apple"
-      "asmvik/formulae"
       "deskflow/tap"
       "espressif/eim"
-      "felixkratz/formulae"
       "libracoder/kiri"
-      "nikitabobko/tap"
     ];
 
     brews = [
       # Tap riêng / dịch vụ chạy nền: giữ ở Homebrew để không đổi cách đang chạy.
-      "asmvik/formulae/skhd"
-      "felixkratz/formulae/sketchybar"
-      "felixkratz/formulae/borders"
       "espressif/eim/eim"
       "tailscale"
 
@@ -101,7 +105,6 @@
       "bookokrat"
       "mole" # nixpkgs `mole` là công cụ SSH tunnel, không phải trình dọn máy Mac
       "nx"
-      "neofetch" # đã bị gỡ khỏi nixpkgs; có thể thay bằng `fastfetch`
       "docker-machine"
 
       # Docker CLI: đi cùng OrbStack, giữ ở Homebrew để không đụng PATH của OrbStack.

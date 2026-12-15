@@ -3,15 +3,20 @@
 # Không đặt `nixpkgs.*` ở file này: trên macOS `home-manager.useGlobalPkgs = true`
 # sẽ báo lỗi nếu có. `allowUnfree` đã đặt ở darwin/configuration.nix và flake.nix.
 #
-# zsh do Home Manager quản lý (./zsh.nix). Các dotfiles khác (nvim, ghostty, tmux, ...)
-# vẫn do GNU stow quản lý. Chưa bật programs.git để Home Manager không ghi đè
-# ~/.gitconfig đang có (xem README, "Bước tiếp theo").
+# Toàn bộ dotfiles do Home Manager quản lý (không còn dùng GNU stow), trừ
+# ~/.config/nvim là một repo git riêng. Chưa bật programs.git để Home Manager không
+# ghi đè ~/.gitconfig đang có (xem README, "Bước tiếp theo").
 { pkgs, lib, ... }:
 let
   inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
 in
 {
-  imports = [ ./zsh.nix ];
+  imports = [
+    ./zsh.nix
+    ./tmux.nix
+    ./ghostty.nix
+    ./programs.nix
+  ];
 
   home.stateVersion = "26.11"; # giữ nguyên giá trị này kể cả khi nâng nixpkgs
 
@@ -19,8 +24,7 @@ in
     with pkgs;
     [
       # Shell và tiện ích dòng lệnh
-      bat
-      btop
+      # (bat, btop, lazygit, tmux được cài qua programs.* ở programs.nix, tmux.nix)
       cloc
       cmatrix
       dos2unix
@@ -32,8 +36,6 @@ in
       nmap
       pipes # brew: pipes-sh
       ripgrep
-      stow
-      tmux
       viu
       yazi
       herdr
@@ -46,7 +48,6 @@ in
       git-cliff
       delta # brew: git-delta
       gitflow # brew: git-flow
-      lazygit
       lazydocker
 
       # Build / C, C++
@@ -73,17 +74,4 @@ in
     ++ lib.optionals isLinux [
       # Gói chỉ dùng trên Linux đặt ở đây.
     ];
-
-  # ------------------------------------------------------------ Cấu hình app
-  # Các file dưới đây được link từ /nix/store nên chỉ đọc: sửa ở đây rồi switch
-  # (`glow config` sẽ không lưu được).
-
-  xdg.configFile."glow/glow.yml".source = (pkgs.formats.yaml { }).generate "glow.yml" {
-    style = "auto"; # tên style hoặc đường dẫn tới file JSON
-    mouse = false; # hỗ trợ chuột (chỉ trong TUI)
-    pager = false; # hiển thị markdown qua pager
-    width = 100; # ngắt dòng ở độ rộng này
-    all = false; # hiện cả file ẩn và file bị ignore
-    loadRemoteImages = false; # không tải ảnh qua http(s), tránh lộ IP
-  };
 }
