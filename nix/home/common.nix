@@ -3,14 +3,16 @@
 # Không đặt `nixpkgs.*` ở file này: trên macOS `home-manager.useGlobalPkgs = true`
 # sẽ báo lỗi nếu có. `allowUnfree` đã đặt ở darwin/configuration.nix và flake.nix.
 #
-# Dotfiles (zsh, nvim, ghostty, tmux, ...) vẫn do GNU stow quản lý như cũ.
-# File này chỉ cài công cụ; chưa bật programs.zsh / programs.git để Home Manager
-# không ghi đè ~/.zshrc hay ~/.gitconfig đang có (xem README, "Bước tiếp theo").
+# zsh do Home Manager quản lý (./zsh.nix). Các dotfiles khác (nvim, ghostty, tmux, ...)
+# vẫn do GNU stow quản lý. Chưa bật programs.git để Home Manager không ghi đè
+# ~/.gitconfig đang có (xem README, "Bước tiếp theo").
 { pkgs, lib, ... }:
 let
   inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
 in
 {
+  imports = [ ./zsh.nix ];
+
   home.stateVersion = "26.11"; # giữ nguyên giá trị này kể cả khi nâng nixpkgs
 
   home.packages =

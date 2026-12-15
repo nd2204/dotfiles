@@ -1,14 +1,26 @@
 # nix/: cài đặt công cụ bằng Nix
 
-Thư mục này mô tả **công cụ và cài đặt hệ thống** của máy. Dotfiles (zsh, nvim, ghostty, tmux, ...) vẫn do `stow` quản lý như trước.
+Thư mục này mô tả **công cụ, cấu hình zsh và cài đặt hệ thống** của máy. Các dotfiles khác (nvim, ghostty, tmux, ...) vẫn do `stow` quản lý như trước.
 
 ```
 nix/
 ├── flake.nix                 # input (nixpkgs, nix-darwin, home-manager) + cấu hình cho từng máy
 ├── flake.lock                # sinh ra ở lần build đầu tiên; nhớ commit file này
 ├── darwin/configuration.nix  # chỉ macOS: system.defaults, Touch ID cho sudo, Homebrew (cask, tap)
-└── home/common.nix           # dùng chung Mac + Linux: các công cụ dòng lệnh
+├── home/common.nix           # dùng chung Mac + Linux: các công cụ dòng lệnh
+├── home/zsh.nix              # zsh: plugin, history, alias, PATH, fzf/zoxide/eza
+└── home/zsh/                 # prompt.zsh, functions.zsh: nạp nguyên văn vào .zshrc
 ```
+
+## zsh
+
+Home Manager sinh ra `~/.zshenv` và `~/.config/zsh/{.zshenv,.zprofile,.zshrc}`; đừng sửa các file đó trực tiếp. Sửa `home/zsh.nix` (alias, biến môi trường, PATH, plugin) hoặc `home/zsh/*.zsh` (prompt, hàm), rồi `switch`.
+
+- Không dùng oh-my-zsh. Plugin (autosuggestions, syntax-highlighting, completions, zsh-vi-mode) lấy từ nixpkgs.
+- History ở `~/.local/state/zsh/history`; cache của compinit ở `~/.cache/zsh/`.
+- Node do **fnm** quản lý (thay cho nvm): `fnm install 26`, `fnm default 26`. Khi `cd` vào thư mục có `.nvmrc`/`.node-version`, fnm tự đổi phiên bản. Gói npm cài toàn cục (`npm i -g`) gắn với từng phiên bản node.
+- Trên macOS, PATH theo thứ tự: các thư mục trong `home.sessionPath`, Nix, Homebrew, hệ thống, Xcode. Homebrew và Xcode được đặt ở `environment.systemPath` trong `darwin/configuration.nix`.
+- Đo thời gian khởi động: `for i in {1..10}; do /usr/bin/time zsh -i -c exit; done`. Muốn xem chỗ nào chậm thì đặt `programs.zsh.zprof.enable = true`.
 
 | Cấu hình | Dùng cho | Lệnh áp dụng |
 |---|---|---|
@@ -41,7 +53,7 @@ nix/
    ```bash
    sudo mv /etc/pam.d/sudo_local /etc/pam.d/sudo_local.before-nix-darwin
    ```
-6. `stow` các dotfiles như trước, ví dụ `cd ~/dotfiles && stow -vt ~ zsh`.
+6. `stow` các dotfiles như trước, ví dụ `cd ~/dotfiles && stow -vt ~ tmux`. Package `zsh` giờ chỉ còn `.bashrc`; zsh do Home Manager tạo ở bước 4. Sau đó cài node: `fnm install 26 && fnm default 26`.
 
 Những thứ Nix **không** mang sang máy mới: SSH/GPG key, token và secrets, dữ liệu app, quyền bảo mật (Full Disk Access, Accessibility...), đăng nhập iCloud và App Store.
 
@@ -51,7 +63,7 @@ Homebrew đang cài sẵn mọi thứ, nên lần `switch` đầu tiên **không
 
 1. Cài Nix (bước 2 ở trên), rồi chạy bước 4 và 5.
 2. Mở terminal mới và kiểm tra bản Nix đã có, ví dụ `ls /etc/profiles/per-user/nd2204/bin`.
-3. `.zshenv` và `.zshrc` đang chạy `brew shellenv`, nên `/opt/homebrew/bin` đứng trước Nix trong PATH, và bản Homebrew vẫn được ưu tiên. Khi đã ổn, gỡ các bản Homebrew trùng với Nix. Homebrew sẽ từ chối gỡ gói nào đang là dependency của gói khác, như vậy là bình thường.
+3. Nix đứng trước Homebrew trong PATH (xem mục zsh), nên khi trùng thì bản Nix được dùng. Khi đã ổn, gỡ các bản Homebrew trùng với Nix. Homebrew sẽ từ chối gỡ gói nào đang là dependency của gói khác, như vậy là bình thường.
    ```bash
    brew uninstall bat btop ccache clang-format cloc cmake cmatrix dos2unix fd ffmpeg \
      firebase-cli fzf gh git git-cliff git-delta git-flow glab glow gradle herdr \
@@ -98,6 +110,5 @@ Nix-darwin sẽ từ chối activation nếu phát hiện Determinate Nix. Trong
 ## Bước tiếp theo (tuỳ chọn)
 
 - **Cho Home Manager quản lý git config** qua `programs.git.settings` (thay `~/.gitconfig`). Repo này public trên GitHub, nên nếu đưa email vào `home/common.nix` thì email sẽ nằm công khai trong repo.
-- **Cho Home Manager quản lý zsh** qua `programs.zsh`. Cách này sẽ thay `.zshrc` đang dùng stow, nên nên làm từng chút một.
 - **Chuyển `sketchybar`, `borders`, `skhd` sang Nix** bằng `services.sketchybar`, `services.jankyborders`, `services.skhd` của nix-darwin, rồi gỡ khỏi Homebrew.
 - **Secrets:** dùng sops-nix hoặc agenix. Chìa khoá giải mã vẫn phải tự mang sang máy mới.

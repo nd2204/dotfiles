@@ -1,4 +1,4 @@
-{ pkgs, self, user, ... }:
+{ pkgs, lib, self, user, ... }:
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
   nixpkgs.config.allowUnfree = true;
@@ -47,6 +47,25 @@
 
   # Touch ID cho sudo (máy hiện tại đang bật qua /etc/pam.d/sudo_local).
   security.pam.services.sudo_local.touchIdAuth = true;
+
+  # ---------------------------------------------------------------------- zsh
+  # Cấu hình zsh của user nằm ở home/zsh.nix. /etc/zshrc chỉ còn phần tối thiểu:
+  # không compinit (Home Manager gọi một lần, có cache), không prompt mặc định.
+  programs.zsh.enableCompletion = false;
+  programs.zsh.enableBashCompletion = false;
+  programs.zsh.promptInit = "";
+
+  # Homebrew đứng sau các profile của Nix (order 1000) và trước /usr/local/bin (1200);
+  # Xcode đứng cuối. Thay cho `eval "$(brew shellenv)"`.
+  environment.systemPath = lib.mkMerge [
+    (lib.mkOrder 1100 [ "/opt/homebrew/bin:/opt/homebrew/sbin" ])
+    (lib.mkOrder 1300 [ "/Applications/Xcode.app/Contents/Developer/usr/bin" ])
+  ];
+  environment.variables = {
+    HOMEBREW_PREFIX = "/opt/homebrew";
+    HOMEBREW_CELLAR = "/opt/homebrew/Cellar";
+    HOMEBREW_REPOSITORY = "/opt/homebrew";
+  };
 
   # ------------------------------------------------------------------ Homebrew
   # Module này KHÔNG tự cài Homebrew: trên máy mới phải cài Homebrew trước.
@@ -97,10 +116,6 @@
       "gnu-getopt"
       "neovim"
       "neovide"
-
-      # Plugin zsh: .zshrc/oh-my-zsh đang trỏ tới đường dẫn của Homebrew.
-      "zsh-autocomplete"
-      "zsh-completions"
 
       # Thư viện (để build project); Nix không cài thư viện kiểu toàn cục.
       "girara"
