@@ -1,14 +1,17 @@
-font-family = "RobotoMono Nerd Font SmBd"
-font-size = 13.7
-adjust-cell-height = 30%
+font-family = "RobotoMono Nerd Font Md"
+font-family-bold = "RobotoMono Nerd Font"
+font-size = 12
+adjust-cell-height = 10%
 
 window-padding-balance = true
 window-padding-x = 8
 window-colorspace = display-p3
 window-padding-y = 6
 
-background-blur-radius = 20
-background-opacity = 0.95
+background-opacity = 0.85
+background-blur = macos-glass-regular
+
+# custom-shader = ./shaders/cursor_sweep.glsl
 
 palette =  0=#45403d
 palette =  1=#e67e80
@@ -29,11 +32,12 @@ palette = 14=#d65d0e
 palette = 15=#d5c4a1
 
 # background = #141617
-# background = #121212
-background = #000000
+background = #010101
+# background = #000000
 foreground = #d5c4a1
 
 cursor-color = #d5c4a1
+bold-color = #fbf1c7
 
 # palette = 0=#191D24
 # palette = 1=#BF616A

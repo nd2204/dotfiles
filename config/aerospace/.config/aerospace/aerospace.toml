@@ -141,7 +141,10 @@ exec-on-workspace-change = [
 
 [[on-window-detected]]
     if.app-id = 'app.zen-browser.zen'
-    run = ['layout h_tiles', 'move-node-to-workspace 3']
+    run = [
+            'layout h_tiles',
+            'move-node-to-workspace 3'
+    ]
 
 [[on-window-detected]]
     if.app-id = 'com.mitchellh.ghostty'
@@ -169,7 +172,11 @@ exec-on-workspace-change = [
 
 [[on-window-detected]]
     if.app-id = 'com.apple.iphonesimulator'
-    run = ['layout h_tiles', 'move-node-to-workspace 2']
+    run = [
+        'layout h_tiles',
+        'move-node-to-workspace 2',
+        'resize height -1000'
+    ]
 
 [[on-window-detected]]
     run = ['layout floating', 'move-node-to-monitor main']

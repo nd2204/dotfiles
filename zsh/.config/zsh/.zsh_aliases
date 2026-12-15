@@ -6,12 +6,13 @@
 alias get_idf='. $HOME/esp/esp-idf/export.sh' # esp-idf environment loader for embedded development
 alias idf='idf.py'
 alias wgcc=x86_64-w64-mingw32-gcc #compiling c program for 64bit window
-alias  bat="bat --style auto"
-alias   nv=nvim
-alias   vi=nvim
-alias   v=$EDITOR
-alias  mux=zellij
-alias   lg='lazygit'
+alias bat="bat --style auto"
+alias nv=nvim
+alias vi=nvim
+alias v=$EDITOR
+alias mux=zellij
+alias lg='lazygit'
+alias m='melos run'
 # Only set aliases if exa is installed
 if command -v exa >/dev/null 2>&1; then
   alias    l='exa --color=never --icons -F --sort type'
@@ -31,4 +32,5 @@ alias t='tmux'
 alias trs='tmux rename-session'
 alias trw='tmux rename-window'
 alias bs='browser-sync' # more detail on https://browsersync.io/docs/command-line
+alias wclaude='CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude'
 # End Aliases -------------------------------------------------------------

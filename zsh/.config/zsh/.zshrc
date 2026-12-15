@@ -7,6 +7,7 @@ if [[ "$(uname)" == "Darwin" ]]; then
   export PATH="$PATH:/Applications/Xcode.app/Contents/Developer/usr/bin"
   export PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH"
   export PATH="/opt/homebrew/opt/gnu-getopt/bin:$PATH"
+  export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
   export PATH="$PATH:$HOME/.dotnet/tools"
   export PATH="/usr/local/sbin:$PATH"
   export GEM_HOME=$HOME/.gem
@@ -21,19 +22,19 @@ fi
 [[ -d $HOME/.pub-cache/bin ]] && export PATH="$PATH:$HOME/.pub-cache/bin" 
 [[ ! -z $(command -v gem) ]] && export PATH="$PATH:$HOME/.local/share/gem/ruby/3.0.0/bin" 
 [[ -d $HOME/.oh-my-zsh ]] && export ZSH="$HOME/.oh-my-zsh"
-export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
+export XDG_CONFIG_HOME="$HOME/.config"
+export PATH="$PATH:$HOME/.local/opt/go/bin:$HOME/go/bin:$HOME/.local/bin:$HOME/bin:/usr/local/bin:$DOTFILES/bin"
 export THEME="gruvbox"
 export MUX="tmux"
 export TMUXRC="$HOME/.tmux.conf"
 export DOTFILES="$HOME/dotfiles"
-export PATH="$PATH:$DOTFILES/bin"
 export BAT_THEME="ansi"
 export BAT_STYLE="auto"
 export THEME_MODE="dark"
 # export TERM="xterm-kitty"
 if [[ ! -z $(command -v nvim) ]]; then
   export EDITOR="nvim";
-elif [[ ! -z $(comman -v vim) ]]; then
+elif [[ ! -z $(command -v vim) ]]; then
   export EDITOR="vim";
 else
   export EDITOR="nano"
@@ -57,8 +58,7 @@ HIST_STAMPS="dd-mm-yyyy"
 zstyle ':omz:update' mode reminder  # just remind me to update when it's time
 
 plugins=(
-  fzf
-  git
+  fzf git
   zsh-autosuggestions
   zsh-syntax-highlighting
   zsh-completions
@@ -88,9 +88,9 @@ load_nvm() {
   export NVM_DIR="$HOME/.nvm"
   [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"  # This loads nvm
   [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-  if [[ -e "$HOME/.nvm/alias/default" ]]; then
-    PATH="${PATH}:${HOME}.nvm/versions/node/$(cat ~/.nvm/alias/default)/bin"
-    export PATH
+  if [[ -e "$NVM_DIR/alias/default" ]]; then
+    # Prepend the default nvm node to PATH (ahead of Homebrew)
+    nvm use default --silent >/dev/null 2>&1
   fi
 }
 
@@ -179,13 +179,8 @@ function repo() {
 # End Custom Function -----------------------------------------------------
 
 # Autorun -----------------------------------------------------------------
-[[ -f "~/.fzf.zsh" ]] && source ~/.fzf.zsh
+source <(fzf --zsh)
 source ${DOTFILES:-~/dotfiles}/config/fzf_config.sh
 # . $(dirname $(gem which colorls))/tab_complete.sh
-load_nvm
+eval "$(zoxide init zsh)"
 # End Autorun -------------------------------------------------------------
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(/Users/nd2204/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
-# End of Docker CLI completions
