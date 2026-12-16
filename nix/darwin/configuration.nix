@@ -93,7 +93,6 @@
       "apple/apple"
       "deskflow/tap"
       "espressif/eim"
-      "libracoder/kiri"
     ];
 
     brews = [
