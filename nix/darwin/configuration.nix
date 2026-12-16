@@ -129,7 +129,6 @@
     ];
 
     casks = [
-      "cursor"
       "dbeaver-community"
       "figma"
       "flutter"
