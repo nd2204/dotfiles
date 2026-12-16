@@ -138,6 +138,7 @@
       "font-roboto-mono-nerd-font"
       "font-roboto-serif"
       "ghostty"
+      "gonhanh" # bộ gõ tiếng Việt (thay GoTiengViet); tự cập nhật
       "grok-build-app"
       "libreoffice"
       "ngrok"
