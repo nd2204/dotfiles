@@ -1,0 +1,8 @@
+format = 1
+name = "sketchy"
+version = "1.0.0"
+api = 1
+author = "nd2204"
+license = "MIT"
+title = "Sketchy"
+summary = "Port of the sketchybar laptop setup: dark capsules, gruvbox accents, JetBrainsMono Nerd Font."

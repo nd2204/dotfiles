@@ -1,0 +1,5 @@
+[options.iconColor]
+type = "string"
+title = "Icon color"
+default = "#E78A4E"
+maxLength = 9

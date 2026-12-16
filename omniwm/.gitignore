@@ -1,0 +1,14 @@
+# OmniWM tự cài hoặc tự sinh các phần này; trên máy mới app sẽ tạo lại.
+/shell/default/
+/shell/omniwm.d.luau
+# Style cài từ thư viện của OmniWM (cài lại trong Settings > Styles & Widgets).
+/shell/celestial/
+
+# Font đã cài toàn hệ thống qua cask font-jetbrains-mono-nerd-font.
+/shell/sketchy/fonts/
+
+# Bản cũ: OmniWM chỉ đọc *.toml để chuyển sang settings.luau / shell.luau.
+/settings.toml
+/shell/shell.toml
+*.bak
+.DS_Store

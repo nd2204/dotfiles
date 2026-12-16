@@ -1,0 +1,25 @@
+# Sketchy — mirrors ~/.config/sketchybar/sketchybarrc-laptop
+#   left of notch : [Logo · spaces · front_app]  [cpu · mem]
+#   right of notch: [layout]  [spotify]  [ip]  (wifi) (volume)  [control · (battery) · clock]
+theme = "sketchy"
+leading = ["sb-left", "sb-omniwm", "sb-stats"]
+center = []
+trailing = ["sb-layout", "sb-media", "sb-ip", "sb-tray", "sb-wifi", "sb-volume", "sb-right"]
+
+[workspaceBar]
+position = "belowMenuBar"
+height = 42                       # bar height=42
+fullWidth = true
+fullWidthNotchMode = "splitAroundNotch"
+reserveLayoutSpace = true
+transparentBackground = true      # bar color=0x001b1b1b (fully transparent)
+backgroundOpacity = 0
+showItemBackgrounds = false       # widgets draw their own brackets
+showAccentHighlights = true
+solidBlackBackground = false
+showLabels = true
+autoHide = false
+hideEmptyWorkspaces = false
+notificationBadges = "off"
+xOffset = 0
+yOffset = 0

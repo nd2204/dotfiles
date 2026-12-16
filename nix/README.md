@@ -14,7 +14,8 @@ nix/
 ├── home/tmux/tmux.conf       # phần còn lại của tmux.conf (phím tắt, theme)
 ├── home/ghostty.nix          # cấu hình Ghostty (app cài qua cask)
 ├── home/ghostty/shaders/     # shader để thử, link vào ~/.config/ghostty/shaders
-└── home/programs.nix         # bash, bat, btop, lazygit, glow
+├── home/programs.nix         # bash, bat, btop, lazygit, glow
+└── home/omniwm.nix           # macOS: link ~/.config/omniwm -> ../omniwm, launch agent của shell sketchy
 ```
 
 ## zsh
@@ -37,10 +38,12 @@ Mọi file cấu hình dưới đây là symlink vào `/nix/store`, nên **chỉ
 | Ghostty | `~/.config/ghostty/config` | `home/ghostty.nix` |
 | bash | `~/.bashrc`, `~/.bash_profile`, `~/.profile` | `home/programs.nix` |
 | bat, btop, lazygit, glow | `~/.config/<app>/...` | `home/programs.nix` |
+| OmniWM | `~/.config/omniwm` → `~/dotfiles/omniwm` (**sửa được trực tiếp**, xem dưới) | `../omniwm/`, `home/omniwm.nix` |
 | JankyBorders (viền cửa sổ) | launchd agent `org.nixos.jankyborders` | `services.jankyborders` trong `darwin/configuration.nix` |
 
 - Mỗi app chỉ ghi những thiết lập **khác mặc định**. Xem đủ các khoá có thể đặt: `btop --default-config`, `lazygit --config`, `ghostty +show-config --default --docs`.
 - Plugin tmux lấy từ `pkgs.tmuxPlugins` và được nạp ở cuối file, sau theme, vì `tmux-continuum` cần chèn hook tự lưu vào `status-right`. Không dùng TPM nữa; dữ liệu của resurrect nằm ở `~/.local/share/tmux/resurrect`.
+- OmniWM tự ghi lại `settings.luau` và `shell.luau` khi đổi cài đặt trong app, nên `~/.config/omniwm` là symlink thẳng vào repo (`mkOutOfStoreSymlink`), không qua `/nix/store`: sửa xong có hiệu lực ngay, không cần switch, và thay đổi của app hiện trong `git diff`. Phần app tự cài/sinh (`shell/default`, style `celestial`, `omniwm.d.luau`) không được commit; trên máy mới, cài lại style `celestial` trong Settings > Styles & Widgets nếu cần. Shell `sketchy` cần `SketchyHelper.app` để đổi micro: chạy `omniwm/shell/sketchy/scripts/helper/install.sh` một lần.
 - Config cho Windows (GlazeWM, Alacritty) nằm ở `../windows/`, là file thường để chép tay; Nix không quản lý.
 
 | Cấu hình | Dùng cho | Lệnh áp dụng |

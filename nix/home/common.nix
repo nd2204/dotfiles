@@ -16,6 +16,7 @@ in
     ./tmux.nix
     ./ghostty.nix
     ./programs.nix
+    ./omniwm.nix
   ];
 
   home.stateVersion = "26.11"; # giữ nguyên giá trị này kể cả khi nâng nixpkgs
