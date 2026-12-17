@@ -39,7 +39,6 @@ Mọi file cấu hình dưới đây là symlink vào `/nix/store`, nên **chỉ
 | bash | `~/.bashrc`, `~/.bash_profile`, `~/.profile` | `home/programs.nix` |
 | bat, btop, lazygit, glow | `~/.config/<app>/...` | `home/programs.nix` |
 | OmniWM | `~/.config/omniwm` → `~/dotfiles/omniwm` (**sửa được trực tiếp**, xem dưới) | `../omniwm/`, `home/omniwm.nix` |
-| JankyBorders (viền cửa sổ) | launchd agent `org.nixos.jankyborders` | `services.jankyborders` trong `darwin/configuration.nix` |
 
 - Mỗi app chỉ ghi những thiết lập **khác mặc định**. Xem đủ các khoá có thể đặt: `btop --default-config`, `lazygit --config`, `ghostty +show-config --default --docs`.
 - Plugin tmux lấy từ `pkgs.tmuxPlugins` và được nạp ở cuối file, sau theme, vì `tmux-continuum` cần chèn hook tự lưu vào `status-right`. Không dùng TPM nữa; dữ liệu của resurrect nằm ở `~/.local/share/tmux/resurrect`.

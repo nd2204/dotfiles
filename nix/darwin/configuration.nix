@@ -67,16 +67,6 @@
     HOMEBREW_REPOSITORY = "/opt/homebrew";
   };
 
-  # ------------------------------------------------------------------ Dịch vụ
-  # Viền cho cửa sổ đang focus (JankyBorders), chạy bằng launchd agent của user.
-  services.jankyborders = {
-    enable = true;
-    style = "round";
-    width = 5.0;
-    active_color = "0xffb8bb26";
-    inactive_color = "0x00000000";
-  };
-
   # ------------------------------------------------------------------ Homebrew
   # Module này KHÔNG tự cài Homebrew: trên máy mới phải cài Homebrew trước.
   # Phiên bản cài qua Homebrew không bị flake.lock ghim.
